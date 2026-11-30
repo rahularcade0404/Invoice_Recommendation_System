@@ -1,4 +1,4 @@
-from database.database import engine, get_db
+from app.database.database import engine, get_db
 from sqlalchemy import text
 
 def test_connection():

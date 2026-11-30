@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111418">
+  <title>Invoice Data Recommendation System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', path='/dashboard.css') }}">
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/dashboard" aria-label="Invoice Data Recommendation System home">
+        <span class="brand-mark" aria-hidden="true">IR</span>
+        <span class="brand-copy"><strong>Invoice Data</strong><small>Recommendation System</small></span>
+      </a>
+      <div class="topbar-meta"><span class="live-dot"></span><span>Live recommendation workspace</span><a href="/docs" target="_blank" rel="noreferrer">API docs <span aria-hidden="true">↗</span></a></div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">DEALER INTELLIGENCE</p>
+          <h1 id="page-title">Invoice recommendations</h1>
+          <p class="intro-copy">Turn invoice history into relevant cross-sell opportunities and timely reorder suggestions.</p>
+        </div>
+        <div class="data-status"><span class="status-indicator"></span><span>{{ "Data ready" if metrics.dealers else "Waiting for data" }}</span></div>
+      </section>
+
+      <section class="metric-grid" aria-label="Dataset overview">
+        <article class="metric"><span class="metric-label">Dealers</span><strong>{{ "{:,.0f}".format(metrics.dealers) }}</strong><small>Distinct invoice contacts</small></article>
+        <article class="metric"><span class="metric-label">Invoice lines</span><strong>{{ "{:,.0f}".format(metrics.invoice_lines) }}</strong><small>Rows in the active dataset</small></article>
+        <article class="metric"><span class="metric-label">Part groups</span><strong>{{ "{:,.0f}".format(metrics.part_groups) }}</strong><small>Catalog coverage</small></article>
+        <article class="metric"><span class="metric-label">States</span><strong>{{ "{:,.0f}".format(metrics.states) }}</strong><small>Regional recommendation pools</small></article>
+      </section>
+
+      <section class="workspace" aria-labelledby="lookup-title">
+        <div class="workspace-heading">
+          <div><p class="eyebrow">RECOMMENDATION WORKSPACE</p><h2 id="lookup-title">Find a dealer</h2></div>
+          <span class="selection-hint">Choose a contact to refresh recommendations</span>
+        </div>
+        <form id="dealer-controls" class="controls" hx-get="/dashboard/recommendations" hx-target="#recommendations" hx-trigger="change delay:150ms, submit" hx-indicator="#loading-indicator">
+          <label class="field dealer-field"><span>Dealer / contact</span>
+            <select name="customer" required {% if not contacts %}disabled{% endif %}>
+              {% for contact in contacts %}<option value="{{ contact }}" {% if contact == default_contact %}selected{% endif %}>{{ contact }}</option>{% endfor %}
+            </select>
+          </label>
+          <label class="field count-field"><span>Rows per recommendation</span>
+            <select name="top_n"><option value="5" selected>5 rows</option><option value="8">8 rows</option><option value="10">10 rows</option></select>
+          </label>
+          <button class="refresh-button" type="submit"><span aria-hidden="true">↻</span> Refresh</button>
+        </form>
+        <div class="request-state"><span id="loading-indicator" class="htmx-indicator"><span class="spinner"></span> Updating recommendations…</span><span class="request-note">Results are calculated from the active invoice data.</span></div>
+        <div id="recommendations" class="recommendations" aria-live="polite" hx-get="/dashboard/recommendations" hx-trigger="load" hx-include="#dealer-controls">
+          <div class="loading-placeholder"><span class="spinner"></span><span>Preparing dealer recommendations…</span></div>
+        </div>
+      </section>
+    </main>
+    <footer><span>Invoice Data Recommendation System</span></footer>
+  </div>
+</body>
+</html>

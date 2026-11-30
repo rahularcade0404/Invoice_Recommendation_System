@@ -30,7 +30,6 @@ def load_and_preprocess_data(file_path):
 
     print("--- STEP 1: INVOICEWISE DATA PREPROCESSING & EDA ---")
 
-  
     # LOAD DATA
 
     workbook = pd.ExcelFile(file_path)
@@ -50,7 +49,6 @@ def load_and_preprocess_data(file_path):
     
     df.columns = [_normalise_column_name(column) for column in df.columns]
 
-   
     # 3. RENAME INVOICEWISE COLUMNS TO STANDARD NAMES
     rename_map = {
         "contact name": "Contact Name",
@@ -112,6 +110,15 @@ def load_and_preprocess_data(file_path):
     for column in text_columns:
         df[column] = (df[column].astype("string").str.strip())
 
+    # Clean MD column — used as Contact_ID (unique per dealer)
+    if "MD" in df.columns:
+        df["MD"] = df["MD"].astype("string").str.strip()
+        # Fill missing MD with a fallback derived from Contact Name
+        df["MD"] = df["MD"].where(
+            df["MD"].notna() & (df["MD"].str.casefold() != "nan"),
+            other=df["Contact Name"].astype("string").str.strip(),
+        )
+
     
     # 6. CLEAN QUANTITY
     df["Quantity"] = pd.to_numeric(
@@ -136,9 +143,6 @@ def load_and_preprocess_data(file_path):
 
     else:
         df["Total VALUE"] = 0.0
-
-   
-    # 8. REMOVE DUPLICATE RECORDS
     
     # 9. REMOVE MISSING REQUIRED VALUES
     before_missing = len(df)
@@ -198,9 +202,7 @@ def load_and_preprocess_data(file_path):
     # 13. AGGREGATE CUSTOMER-PRODUCT INTERACTIONS
     # ============================================================
 
-    user_item_df = df.groupby(
-        ["Contact Name", "Material"], as_index=False
-    ).agg(Quantity=("Quantity", "sum"))
+    user_item_df = df.groupby(["Contact Name", "Material"], as_index=False).agg(Quantity=("Quantity", "sum"))
 
     # ============================================================
     # 14. MATRIX SPARSITY
@@ -225,7 +227,7 @@ def load_and_preprocess_data(file_path):
 
 if __name__ == "__main__":
 
-    file_path = Path(__file__).resolve().parent / "data" / "Invoice_wise_detail_august.xlsx"
+    file_path = Path(__file__).resolve().parent / "data" / "C:\\Users\\EIPLPC038\\Documents\\EPS_Projects\\Invoice_Recommendation_System\\app\\files\\Invoice_wise_detail_august.xlsx"
     cleaned_df = load_and_preprocess_data(file_path)
 
     print("\nFinal Cleaned InvoiceWise Data:")
