@@ -175,7 +175,7 @@ def compute_similarity_matrices(df, user_item_matrix=None):
 
 if __name__ == "__main__":
 
-    file_path = Path(__file__).parent / "data" / "Invoice_wise_detail_august.xlsx"
+    file_path = Path(__file__).parent / "data" / "C:\\Users\\EIPLPC038\\Documents\\EPS_Projects\\Invoice_Recommendation_System\\app\\files\\Invoice_wise_detail_august.xlsx"
 
     # --------------------------------------------------------
     # STEP 1

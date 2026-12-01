@@ -7,7 +7,7 @@ import pandas as pd
 from sklearn.metrics.pairwise import cosine_similarity
 
 
-WORKBOOK = Path(__file__).resolve().parent / "data" / "Invoice_wise_detail_august.xlsx"
+WORKBOOK = Path(__file__).resolve().parent / "data" / "C:\\Users\\EIPLPC038\\Documents\\EPS_Projects\\Invoice_Recommendation_System\\app\\files\\Invoice_wise_detail_august.xlsx"
 REQUIRED_COLUMNS = {
     "Contact Name",
     "Material",

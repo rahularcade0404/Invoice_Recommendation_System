@@ -1,0 +1,69 @@
+{% if error %}
+  <div class="empty-state error-state"><span class="empty-symbol">!</span><div><strong>Dealer not found</strong><p>{{ error }}</p></div></div>
+{% elif tables %}
+  <div class="result-heading"><div><h3>{{ customer }}</h3><p>Recommendation sets for this dealer</p></div><span class="result-badge">{{ tables|length }} recommendation types</span></div>
+  {% if popularity %}
+    <div class="popularity-grid">
+      {% for chart in [
+        {"id": "part-group-chart", "title": "Most purchased part groups", "description": "Top groups ranked by India-wide invoice quantity.", "rows": popularity.part_groups},
+        {"id": "monthly-chart", "title": "Popularity by month", "description": "Share of each market's invoice quantity; labels show units.", "rows": popularity.months}
+      ] %}
+        <section class="popularity-section" aria-labelledby="{{ chart.id }}-title">
+          <div class="popularity-heading">
+            <div>
+              <p class="eyebrow">PURCHASE QUANTITY</p>
+              <h3 id="{{ chart.id }}-title">{{ chart.title }}</h3>
+              <p>{{ chart.description }}</p>
+            </div>
+          </div>
+          <div class="chart-legend" aria-label="Market scopes">
+            {% for scope in popularity.scopes %}<span><i class="legend-dot {{ scope.color }}"></i>{{ scope.label }}</span>{% endfor %}
+          </div>
+          {% if chart.rows %}
+            <div class="horizontal-chart">
+              {% for row in chart.rows %}
+                <div class="chart-row">
+                  <div class="chart-category">{{ row.label }}</div>
+                  <div class="chart-series">
+                    {% for scope in popularity.scopes %}
+                      {% set value = row.series[loop.index0] %}
+                      <div class="chart-bar-row">
+                        <div class="chart-bar-track"><span class="chart-bar {{ scope.color }}" style="width: {{ value.width }}%"></span></div>
+                        <span class="chart-value" title="{{ '{:,.0f}'.format(value.quantity) }} units; {{ '{:.1f}'.format(value.share) }}% of this market">{{ "{:,.0f}".format(value.quantity) }} <small>{{ "{:.1f}".format(value.share) }}%</small></span>
+                      </div>
+                    {% endfor %}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty-state"><span class="empty-symbol">—</span><div><strong>No quantities to chart</strong><p>The selected contact has no valid invoice quantities for this view.</p></div></div>
+          {% endif %}
+        </section>
+      {% endfor %}
+    </div>
+  {% endif %}
+  <div class="table-stack">
+    {% for table in tables %}
+      <section class="result-section">
+        <div class="table-heading"><div><span class="table-index">0{{ loop.index }}</span><h4>{{ table.title }}</h4></div><span class="row-count">{{ table.rows|length }} suggestions</span></div>
+        {% if table.rows %}
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th class="rank-col">#</th>{% for column in table.columns %}<th>{{ column }}</th>{% endfor %}</tr></thead>
+              <tbody>
+                {% for row in table.rows %}
+                  <tr><td class="rank-col">{{ loop.index }}</td>{% for column in table.columns %}<td>{% if column == "Recommendation Score" %}<span class="score-pill">{{ row[column] }}</span>{% elif column == "Dealer Margin" and row[column] == "Not provided" %}<span class="muted-value">Not provided</span>{% elif column in ["Recommended Quantity", "Previously Bought Quantity", "Previously Bought Qty", "State Total Quantity"] %}<span class="quantity-value">{{ row[column] if row[column] is not none else "—" }}</span>{% else %}{{ row[column] if row[column] is not none else "—" }}{% endif %}</td>{% endfor %}</tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state"><span class="empty-symbol">—</span><div><strong>No recommendations in this group</strong><p>There are no qualifying suggestions for the selected dealer.</p></div></div>
+        {% endif %}
+      </section>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state"><span class="empty-symbol">↗</span><div><strong>No dealer data loaded</strong><p>Check the invoice workbook path and API startup logs.</p></div></div>
+{% endif %}

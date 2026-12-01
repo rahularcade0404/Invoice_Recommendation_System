@@ -9,7 +9,7 @@ from data_preprocessing import load_and_preprocess_data
 from matrix_construction import build_user_item_matrix
 from cosine_similarity import compute_similarity_matrices
 
-from recommendation_engine import (
+from app.services.recommendation_service import (
     recommend_products_item_based,
     recommend_majority_bought_products,
     recommend_state_majority_products,

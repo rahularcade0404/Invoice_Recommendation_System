@@ -54,7 +54,6 @@ def build_user_item_matrix(user_item_df):
     )
 
     # 6. Display Matrix Dimensions
-   
     print(f"User-Item Matrix Shape: "f"{user_item_matrix.shape}")
     print(f"Number of Contacts: "f"{user_item_matrix.shape[0]}")
 
@@ -68,7 +67,7 @@ def build_user_item_matrix(user_item_df):
 
 if __name__ == "__main__":
 
-    file_path = Path(__file__).resolve().parent / "data" / "Invoice_wise_detail_august.xlsx"
+    file_path = Path(__file__).resolve().parent / "data" / "C:\\Users\\EIPLPC038\\Documents\\EPS_Projects\\Invoice_Recommendation_System\\app\\files\\Invoice_wise_detail_august.xlsx"
 
     # STEP 1
     cleaned_df = load_and_preprocess_data(file_path)
