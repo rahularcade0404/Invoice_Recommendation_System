@@ -365,6 +365,7 @@ def recommendations(client: str = Query(..., min_length=1)):
             "value": float(row["Score"]),
             "valueLabel": "Recommendation score",
             "valueFormat": "percent",
+            "cosineSimilarity": float(row["Cosine Similarity"]),
         }
         for _, row in collaborative_recs.dropna(
             subset=["Part Group", "Material Desc"]
