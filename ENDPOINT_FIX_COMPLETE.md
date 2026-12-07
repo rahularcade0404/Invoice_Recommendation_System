@@ -84,7 +84,7 @@ Returns:
 1. **Restart Server:**
    ```powershell
    cd C:\Users\EIPLPC038\Documents\EPS_Projects\Invoice_Recommendation_System
-   python -m app.api.api
+   python -m uvicorn backend.app.api.api:app --reload --host 127.0.0.1 --port 8000
    ```
 
 2. **Test Working Endpoints:**
@@ -108,3 +108,26 @@ Returns:
 
 ## Status: COMPLETE ✓
 All broken endpoints have been identified and removed. Working endpoints are functional and follow correct architecture patterns.
+
+## React Dashboard
+
+The React dashboard uses the backend recommendation pipeline through:
+
+- `GET /api/invoice-reco/clients`
+- `GET /api/invoice-reco/recommendations?client=<contact name>`
+
+Start the backend from the repository root:
+
+```powershell
+python -m uvicorn backend.app.api.api:app --reload --host 127.0.0.1 --port 8000
+```
+
+In a second terminal, start the frontend:
+
+```powershell
+cd frontend\invoice-recommendation-ui
+npm install
+npm run dev
+```
+
+Open `http://127.0.0.1:5173`. Set `VITE_API_BASE_URL` if the backend is hosted somewhere other than `http://127.0.0.1:8000`.

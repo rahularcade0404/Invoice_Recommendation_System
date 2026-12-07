@@ -4,7 +4,7 @@ from urllib.parse import quote
 from tabulate import tabulate
 from fastapi.testclient import TestClient
 
-from app.api.api import app
+from backend.app.api.api import app
 
 CONTACT_NAME = "A M Auto Sales"
 
@@ -49,3 +49,36 @@ def test_state_recommendations():
         assert health_response.status_code == 200, health_response.text
         assert health_data.get("status") == "healthy"
         assert response.status_code == 200, response.text
+
+
+def test_state_v2_recommendations_by_state(monkeypatch):
+    from backend.app.api.api import DATA_CACHE
+
+    raw_df = pd.DataFrame(
+        [
+            {
+                "MD": "1",
+                "Contact Name": "Delhi Contact",
+                "Customer State Name": "Delhi",
+                "Part Group": "Delhi Group",
+                "Quantity": 2,
+            },
+            {
+                "MD": "2",
+                "Contact Name": "Other Contact",
+                "Customer State Name": "Other State",
+                "Part Group": "Other Group",
+                "Quantity": 100,
+            },
+        ]
+    )
+    monkeypatch.setitem(DATA_CACHE, "raw_df", raw_df)
+
+    response = client.get(
+        "/recommendations/state-v2/state/delhi",
+        params={"top_n": 1},
+    )
+
+    assert response.status_code == 200, response.text
+    assert response.json()[0]["State"] == "Delhi"
+    assert response.json()[0]["Part_Group"] == "Delhi Group"
