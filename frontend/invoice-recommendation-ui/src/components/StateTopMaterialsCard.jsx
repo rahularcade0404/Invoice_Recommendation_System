@@ -15,13 +15,12 @@ export default function StateTopMaterialsCard({ rows, state, loading }) {
         </div>
       </div>
 
-      <div className="card-body" style={{ marginTop: 12 }}>
+      <div className="card-body" style={{ marginTop: 18 }}>
         <DataGrid dataSource={rows} keyExpr="material" showBorders rowAlternationEnabled columnAutoWidth
           noDataText={loading ? 'Loading…' : 'Select a client to see state-level leaders'}>
           <Paging enabled={false} />
           <Column caption="#" width={50} alignment="center"
             cellRender={(c) => c.rowIndex + 1} allowSorting={false} />
-          <Column dataField="state" caption="State" />
           <Column dataField="material" caption="Material" />
           <Column dataField="materialDesc" caption="Material DESC" />
           <Column dataField="partGroup" caption="Part Group" />

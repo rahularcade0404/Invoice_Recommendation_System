@@ -1,4 +1,5 @@
 import pandas as pd
+import pytest
 from fastapi.testclient import TestClient
 
 from backend.app.api.api import DATA_CACHE, app
@@ -61,10 +62,10 @@ def test_dashboard_endpoints_use_recommendation_pipeline(monkeypatch):
     )
     similarity_matrix = pd.DataFrame(
         [
-            [1.0, 0.8, 0.2, 0.8],
+            [1.0, 0.8, 0.2, 0.6],
             [0.8, 1.0, 0.8, 0.2],
             [0.2, 0.8, 1.0, 0.8],
-            [0.8, 0.2, 0.8, 1.0],
+            [0.6, 0.2, 0.8, 1.0],
         ],
         index=item_columns,
         columns=item_columns,
@@ -115,7 +116,7 @@ def test_dashboard_endpoints_use_recommendation_pipeline(monkeypatch):
     ]
     assert recommendations["sameStateContact"] == [
         {
-            "Contact_ID": "Dealer A",
+            "Contact_ID": "1",
             "Contact_Name": "Dealer A",
             "State": "Delhi",
             "Purchased_Part_Groups": "Brake, Oil",
@@ -134,6 +135,19 @@ def test_dashboard_endpoints_use_recommendation_pipeline(monkeypatch):
     assert recommendations["stateTop"][0]["materialDesc"] == "Brake Rotor"
     assert recommendations["collaborative"][0]["valueLabel"] == "Recommendation score"
     assert recommendations["collaborative"][0]["valueFormat"] == "percent"
+    collaborative_by_material = {
+        item["material"]: item for item in recommendations["collaborative"]
+    }
+    assert collaborative_by_material["M2 - Brake Rotor"]["cosineSimilarity"] == pytest.approx(0.8)
+    assert collaborative_by_material["M4 - Clutch Kit"]["cosineSimilarity"] == pytest.approx(0.68)
+    assert (
+        collaborative_by_material["M2 - Brake Rotor"]["cosineSimilarity"]
+        != collaborative_by_material["M4 - Clutch Kit"]["cosineSimilarity"]
+    )
+    assert all(
+        0 <= item["cosineSimilarity"] <= 1
+        for item in recommendations["collaborative"]
+    )
     assert recommendations["majorityReorder"][0]["previouslyBoughtQuantity"] > 0
     assert 0 <= recommendations["majorityReorder"][0]["recommendationScore"] <= 100
     assert 0 <= recommendations["sameState"][0]["recommendationScore"] <= 100

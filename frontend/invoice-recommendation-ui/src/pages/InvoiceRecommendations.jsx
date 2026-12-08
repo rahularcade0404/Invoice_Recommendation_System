@@ -17,6 +17,9 @@ const majorityDetailMetrics = [
 const sameStateDetailMetrics = [
   { field: 'recommendationScore', label: 'Recommendation score', format: pct },
 ];
+const collaborativeDetailMetrics = [
+  { field: 'cosineSimilarity', label: 'Cosine similarity', format: (value) => value.toFixed(4) },
+];
 
 export default function InvoiceRecommendations() {
   const { names, loading: clientsLoading, error: clientsError, retry: retryClients } = useClients();
@@ -38,25 +41,18 @@ export default function InvoiceRecommendations() {
 
       {clientDetails && (
         <section className="client-details" aria-label="Selected client details">
-          <div className="client-detail-card">
-            <span className="client-detail-label">Contact ID (MD)</span>
+          <div className="client-detail-row">
+            <span className="client-detail-label">Contact ID (MD):</span>
             <strong>{clientDetails.Contact_ID || 'Not available'}</strong>
           </div>
-          {purchasedPartGroups.length > 0
-            ? purchasedPartGroups.map((group, index) => (
-              <div className="client-detail-card" key={`${group}-${index}`}>
-                <span className="client-detail-label">Purchased Part Group</span>
-                <strong>{group}</strong>
-              </div>
-            ))
-            : (
-              <div className="client-detail-card">
-                <span className="client-detail-label">Purchased Part Groups</span>
-                <strong>None recorded</strong>
-              </div>
-            )}
-          <div className="client-detail-card">
-            <span className="client-detail-label">State</span>
+          <div className="client-detail-row">
+            <span className="client-detail-label">Purchased Part Groups:</span>
+            <strong>
+              {purchasedPartGroups.length > 0 ? purchasedPartGroups.join(', ') : 'None recorded'}
+            </strong>
+          </div>
+          <div className="client-detail-row">
+            <span className="client-detail-label">State:</span>
             <strong>{clientDetails.State || 'Not available'}</strong>
           </div>
         </section>
@@ -83,7 +79,8 @@ export default function InvoiceRecommendations() {
         {/* ROW 2 */}
         <div className="reco-grid">
           <RecommendationCard title="Collaborative Recommendations" subtitle="Bought by similar clients"
-            accent="#ccd820c9" icon={<Users size={18} />} items={data?.collaborative ?? []} loading={loading} />
+            accent="#ccd820c9" icon={<Users size={18} />} items={data?.collaborative ?? []} loading={loading}
+            detailMetrics={collaborativeDetailMetrics} />
           <RecommendationCard title="Majority Reorders Recommendations" subtitle="Frequently reordered materials"
             accent="#e8710f" icon={<Repeat2 size={18} />} items={data?.majorityReorder ?? []} loading={loading}
             detailMetrics={majorityDetailMetrics} />

@@ -15,15 +15,18 @@ def recommend_products_item_based(
     customer_id: str,
     user_item_matrix: pd.DataFrame,
     item_sim_df: pd.DataFrame,
-    top_n: int = 5,
+    top_n: int = 10,
     min_threshold: float = 0.1,
 ) -> pd.DataFrame:
     """Generates AI recommendations using Item-Item Cosine Similarity,
 
-    filtering out relationships below the minimum similarity threshold.
+    filtering out relationships below the minimum similarity threshold. The
+    returned cosine similarity is the purchase-quantity-weighted average of
+    raw matches to the customer's purchased items, in the range [0, 1].
     """
+    output_columns = ["Material", "Score", "Cosine Similarity"]
     if customer_id not in user_item_matrix.index:
-        return pd.DataFrame(columns=["Part Group", "Material Desc", "Material", "Score"])
+        return pd.DataFrame(columns=output_columns)
 
     user_profile = user_item_matrix.loc[customer_id]
     profile_values = user_profile.to_numpy()
@@ -33,13 +36,23 @@ def recommend_products_item_based(
     unpurchased = user_item_matrix.columns[unpurchased_mask]
 
     if len(purchased) == 0 or len(unpurchased) == 0:
-        return pd.DataFrame(columns=["Material", "Score"])
+        return pd.DataFrame(columns=output_columns)
 
-    similarities = item_sim_df.loc[unpurchased, purchased].to_numpy(
+    pairwise_similarities = item_sim_df.loc[unpurchased, purchased].to_numpy(
         dtype=float,
         copy=False,
     )
-    similarities = np.where(similarities >= min_threshold, similarities, 0.0)
+    cosine_similarity_by_material = pd.Series(
+        np.average(
+            np.clip(pairwise_similarities, 0.0, 1.0),
+            axis=1,
+            weights=profile_values[purchased_mask],
+        ),
+        index=unpurchased,
+    )
+    similarities = np.where(
+        pairwise_similarities >= min_threshold, pairwise_similarities, 0.0
+    )
     similarity_totals = similarities.sum(axis=1)
     weighted_totals = similarities @ profile_values[purchased_mask]
     scores = np.divide(
@@ -59,6 +72,9 @@ def recommend_products_item_based(
         {
             "Material": rec_series.index,
             "Score": (rec_series.values / max_val) * 100,
+            "Cosine Similarity": cosine_similarity_by_material.loc[
+                rec_series.index
+            ].to_numpy(),
         }
     )
 
