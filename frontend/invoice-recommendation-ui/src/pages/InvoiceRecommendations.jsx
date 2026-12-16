@@ -79,7 +79,7 @@ export default function InvoiceRecommendations() {
         {/* ROW 2 */}
         <div className="reco-grid">
           <RecommendationCard title="Collaborative Recommendations" subtitle="Bought by similar clients"
-            accent="#ccd820c9" icon={<Users size={18} />} items={data?.collaborative ?? []} loading={loading}
+            accent="#88B98B" icon={<Users size={18} />} items={data?.collaborative ?? []} loading={loading}
             detailMetrics={collaborativeDetailMetrics} />
           <RecommendationCard title="Majority Reorders Recommendations" subtitle="Frequently reordered materials"
             accent="#e8710f" icon={<Repeat2 size={18} />} items={data?.majorityReorder ?? []} loading={loading}

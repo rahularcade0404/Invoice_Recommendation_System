@@ -16,7 +16,7 @@ export default function ClientSelector({ names, value, onChange, loading }) {
   };
 
   return (
-    <section className="card selector-card" style={{ '--accent': '#b5002a' }}>
+    <section className="card selector-card" style={{ '--accent': '#b5005a' }}>
       <span className="card-icon"><UserSearch size={18} /></span>
       <label className="selector-label" htmlFor="client-select">Client (Contact Name)</label>
 
